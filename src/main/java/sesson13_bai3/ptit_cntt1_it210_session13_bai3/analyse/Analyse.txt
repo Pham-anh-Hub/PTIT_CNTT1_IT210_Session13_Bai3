@@ -1,0 +1,29 @@
+Phân tích:
+    1. Giải thích thiếu CascadeType.ALL lại gây ra lỗi trên?
+        - Hibernate đang thấy:
+            + PrescriptionDetail chưa có ID (chưa persist)
+            + Nhưng lại được tham chiếu trong Prescription
+        -->  Hibernate không tự động lưu object con nếu không có cascade
+
+        - Vấn đề: @OneToMany(mappedBy = "prescription")
+                  private List<PrescriptionDetail> details;
+              Thiếu: cascade = CascadeType.ALL
+
+        ==> Khi có CascadeType.ALL --> Hibernate sẽ tự động:
+                + persist (lưu)
+                + remove (xóa)
+                + merge
+                + refresh
+
+           ví dụ: Khi session.save(prescription);
+
+                --> sẽ tự đông save Prescription  -> save từng PrescriptionDetail
+
+
+    2. Tại sao nên dùng FetchType.LAZY cho danh sách chi tiết thuốc?
+        VD: Nếu dùng EAGER:
+            Load luôn toàn bộ danh sách chi tiết, dễ gây:
+             + n query problem
+             + Tốn memory
+             + Chậm hệ thống
+        --> dùng LAZY:  fetch = FetchType.LAZY --> dữ liệu chỉ load khi cần
